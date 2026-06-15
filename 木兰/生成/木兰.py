@@ -376,6 +376,30 @@ class 木兰生成器(NodeVisitor):
         self.编写('}()')
 
     def visit_Dict(self, 节点):
+        if any(键 is None for 键 in 节点.keys):
+            self.编写('func() {')
+            self.缩进 += 1
+            self.另起一行()
+            self.编写('__ = {:}')
+            for 键, 值 in zip(节点.keys, 节点.values):
+                self.另起一行()
+                if 键 is None:
+                    self.编写('__.update(')
+                    self.visit(值)
+                    self.编写(')')
+                else:
+                    self.编写('__[')
+                    self.visit(键)
+                    self.编写('] = ')
+                    self.visit(值)
+
+            self.另起一行()
+            self.编写('return __')
+            self.缩进 -= 1
+            self.另起一行()
+            self.编写('}()')
+            return
+
         self.编写('{')
         为空 = True
         for 序号, (键, 值) in enumerate(zip(节点.keys, 节点.values)):
